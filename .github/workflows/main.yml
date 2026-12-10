@@ -26,15 +26,39 @@ jobs:
 
       - name: Copy web files into www folder
         run: |
-          mkdir -p www
+          mkdir -p www assets
           cp -r *.html *.js *.css *.png *.jpg *.json *.mp3 *.wav assets/ sounds/ images/ www/ 2>/dev/null || true
+          cp icon.png assets/icon.png 2>/dev/null || true
+          cp splash.png assets/splash.png 2>/dev/null || true
+
+      - name: Inject Pull-to-Refresh into index.html
+        run: |
+          if [ -f www/index.html ]; then
+            cat << 'EOF' >> www/index.html
+          <script>
+            let touchStartY = 0;
+            window.addEventListener('touchstart', e => {
+              if (window.scrollY === 0) touchStartY = e.touches[0].clientY;
+            }, { passive: true });
+            window.addEventListener('touchend', e => {
+              const touchEndY = e.changedTouches[0].clientY;
+              if (window.scrollY === 0 && touchEndY - touchStartY > 150) {
+                location.reload();
+              }
+            }, { passive: true });
+          </script>
+          EOF
+          fi
 
       - name: Initialize Capacitor Android Project
         run: |
           npm init -y
-          npm install @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6
+          npm install @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6 @capacitor/assets
           npx cap init "The Castastics Game" "co.castastics.game" --web-dir www
           npx cap add android
+          if [ -f assets/icon.png ]; then
+            npx capacitor-assets generate --android
+          fi
 
       - name: Set Version Code and Fix Kotlin Conflict
         run: |
