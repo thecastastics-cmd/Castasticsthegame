@@ -7,44 +7,30 @@
         body { margin: 0; background: #0a0a0a; color: white; font-family: sans-serif; overflow: hidden; touch-action: manipulation; }
         .screen { display: none; width: 100vw; height: 100vh; flex-direction: column; align-items: center; justify-content: center; position: absolute; }
         .active { display: flex; }
-
-        /* INTEGRATED CUSTOM BACKGROUND */
         #arena { 
             width: 100%; height: 350px; position: relative; overflow: hidden;
-            /* CHANGE 'land-bg.png' TO YOUR FILE NAME */
             background: url('land-bg.png') center bottom; 
             background-size: cover;
             border-bottom: 8px solid #00d4ff; display: flex; justify-content: space-around; align-items: flex-end;
         }
-        
-        /* Floating Clouds/Mist Overlay (Works on top of your image) */
         #arena::before {
             content: ""; position: absolute; top: 0; left: 0; width: 200%; height: 100%;
             background: url('https://www.transparenttextures.com/patterns/clouds.png');
             opacity: 0.15; animation: cloudScroll 40s linear infinite; pointer-events: none;
         }
-
         @keyframes cloudScroll { from { transform: translateX(0); } to { transform: translateX(-50%); } }
-
-        /* UI & SPRITES */
         #vfx-canvas { position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events:none; z-index: 10; }
         .sprite { width: 130px; height: 130px; background-size: contain; background-repeat: no-repeat; background-position: bottom; transition: 0.2s; z-index: 5; }
         .btn { background: #1a1a2e; border: 2px solid #00d4ff; color: white; padding: 12px; margin: 4px; width: 85%; border-radius: 12px; font-weight: bold; }
         .ult-btn { border-color: gold; color: gold; }
         .heal-btn { border-color: #00ff88; color: #00ff88; }
         .used { opacity: 0.3; border-color: #444 !important; color: #444 !important; }
-        
+        .locked { opacity: 0.4; }
         .hp-bar { width: 90%; height: 12px; background: #333; border-radius: 6px; margin: 5px; overflow: hidden; }
         .hp-fill { height: 100%; width: 100%; transition: 0.4s; }
-        
         #story-screen { background: url('castastics_killer.png') center/cover; background-color: #000; }
         .dialogue-box { position: absolute; bottom: 30px; width: 90%; background: rgba(0, 0, 0, 0.9); border: 2px solid #00d4ff; border-radius: 15px; padding: 20px; box-sizing: border-box; }
-
-        /* SCROLL ENDING */
-        #scroll-container {
-            position: absolute; bottom: -100%; width: 80%; text-align: center;
-            animation: scrollUp 25s linear forwards;
-        }
+        #scroll-container { position: absolute; bottom: -100%; width: 80%; text-align: center; animation: scrollUp 25s linear forwards; }
         @keyframes scrollUp { 0% { bottom: -120%; } 100% { bottom: 120%; } }
         @keyframes shake { 0% { transform: translate(0); } 25% { transform: translate(5px, 5px); } 50% { transform: translate(-5px, -5px); } 100% { transform: translate(0); } }
         .shake { animation: shake 0.2s infinite; }
@@ -77,7 +63,6 @@
     </div>
     <div id="h-name" style="color:#00d4ff">HERO</div>
     <div class="hp-bar"><div id="h-hp" class="hp-fill" style="background:#00d4ff"></div></div>
-    
     <button class="btn" onclick="attack(35)">NORMAL ATTACK</button>
     <div style="width:85%; display:flex;">
         <button id="btn-ult" class="btn ult-btn" onclick="useUltimate()">ULTIMATE</button>
@@ -101,7 +86,6 @@
 </div>
 
 <script>
-// (All levels, SFX, and logic from previous version remain the same)
 const levels = [
     {id:0, h:"Marty", b:"Mr. Fruitó", hI:"marty.png", bI:"fruito.png", hp:100},
     {id:1, h:"James the Watch", b:"Radio", hI:"james.png", bI:"radio.png", hp:140},
@@ -112,17 +96,27 @@ const levels = [
     {id:6, h:"Frank", b:"Bookster", hI:"frank.png", bI:"bookster.png", hp:300}
 ];
 
+// FIXED: All keys with spaces now have quotes
 const sfx = {
-    Marty: "https://assets.mixkit.co/active_storage/sfx/1497/1497-preview.mp3", James the Watch: "https://assets.mixkit.co/active_storage/sfx/1922/1922-preview.mp3", 
-    Ezekiel: "https://assets.mixkit.co/active_storage/sfx/1188/1188-preview.mp3", Boxlunch Killer: "https://assets.mixkit.co/active_storage/sfx/1152/1152-preview.mp3", 
-    Kenny: "https://assets.mixkit.co/active_storage/sfx/1070/1070-preview.mp3", Artist: "https://assets.mixkit.co/active_storage/sfx/1470/1470-preview.mp3", 
-    Frank: "https://assets.mixkit.co/active_storage/sfx/1471/1471-preview.mp3", Ult: "https://assets.mixkit.co/active_storage/sfx/2019/2019-preview.mp3",
-    Heal: "https://assets.mixkit.co/active_storage/sfx/619/619-preview.mp3"
+    "Marty": "https://assets.mixkit.co/active_storage/sfx/1497/1497-preview.mp3",
+    "James the Watch": "https://assets.mixkit.co/active_storage/sfx/1922/1922-preview.mp3", 
+    "Ezekiel": "https://assets.mixkit.co/active_storage/sfx/1188/1188-preview.mp3",
+    "Boxlunch Killer": "https://assets.mixkit.co/active_storage/sfx/1152/1152-preview.mp3", 
+    "Kenny": "https://assets.mixkit.co/active_storage/sfx/1070/1070-preview.mp3",
+    "The Artist": "https://assets.mixkit.co/active_storage/sfx/1470/1470-preview.mp3", 
+    "Frank": "https://assets.mixkit.co/active_storage/sfx/1471/1471-preview.mp3",
+    "Ult": "https://assets.mixkit.co/active_storage/sfx/2019/2019-preview.mp3",
+    "Heal": "https://assets.mixkit.co/active_storage/sfx/619/619-preview.mp3"
 };
 
 let unlocked = parseInt(localStorage.getItem('castasticsProg')) || 0, cur, pHp, bHp, busy = false, ultUsed = false, healUsed = false;
 let storyStep = 0;
 const storyLines = ["The Castastics Killer has declared war on David's world, Castastics Land...", "...by having his minions ruin the world!", "But the Castastics have come to fight back!"];
+
+function playSound(url){
+    if(!url) return;
+    try{ new Audio(url).play().catch(()=>{}); }catch(e){}
+}
 
 function nextStory() {
     if (storyStep < storyLines.length) { document.getElementById('story-text').innerText = storyLines[storyStep]; storyStep++; } 
@@ -158,14 +152,14 @@ function playVFX(type) {
     ctx.lineWidth = 6; ctx.lineCap = 'round';
 
     if (type === 'ult') {
-        new Audio(sfx.Ult).play(); document.getElementById('arena').classList.add('flash');
+        playSound(sfx.Ult); document.getElementById('arena').classList.add('flash');
         setTimeout(() => document.getElementById('arena').classList.remove('flash'), 150);
         ctx.strokeStyle = "gold"; ctx.beginPath(); ctx.moveTo(x-70, y-70); ctx.lineTo(x+70, y+70); ctx.stroke();
     } else if (type === 'heal') {
-        new Audio(sfx.Heal).play(); document.getElementById('arena').classList.add('heal-flash');
+        playSound(sfx.Heal); document.getElementById('arena').classList.add('heal-flash');
         setTimeout(() => document.getElementById('arena').classList.remove('heal-flash'), 200);
     } else {
-        new Audio(sfx[cur.h] || sfx.Marty).play();
+        playSound(sfx[cur.h] || sfx.Marty);
         if (cur.h === "Marty") { ctx.strokeStyle = "#8B4513"; ctx.beginPath(); ctx.arc(x, y, 45, 0, Math.PI * 2); ctx.stroke(); }
         else if (cur.h === "James the Watch") { ctx.strokeStyle = "cyan"; for(let i=0; i<8; i++){ ctx.beginPath(); ctx.moveTo(x,y); ctx.lineTo(x+Math.cos(i)*60, y+Math.sin(i)*60); ctx.stroke(); } }
         else if (cur.h === "Ezekiel") { ctx.strokeStyle = "yellow"; ctx.beginPath(); ctx.moveTo(x-50, y-50); ctx.lineTo(x+50, y+50); ctx.stroke(); }
@@ -210,7 +204,7 @@ function win() {
     else { if (cur.id === unlocked) { unlocked++; localStorage.setItem('castasticsProg', unlocked); } alert("VICTORY!"); location.reload(); }
 }
 
-function resetProgress() { localStorage.clear(); location.reload(); }
+function resetProgress() { localStorage.clear(); sessionStorage.clear(); location.reload(); }
 
 if (!sessionStorage.getItem('storySeen')) { document.getElementById('story-screen').classList.add('active'); nextStory(); } else { showMenu(); }
 </script>
