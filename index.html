@@ -90,7 +90,7 @@
         <h2 style="color: gold;">LEGEND OF THE CASTASTICS</h2>
         <p>The Castastics Killer has been defeated.</p>
         <p>The Land of David Artsy is at peace.</p>
-        <p>Woody, James, Ezekiel, Boxlunch, Kenny, The Artist, and Frank stood as heroes.</p>
+        <p>Marty, James the Watch, Ezekiel, Boxlunch Killer, Kenny, The Artist, and Frank stood as heroes.</p>
         <p>The world David built will live forever.</p>
         <p>FIN</p>
     </div>
@@ -103,18 +103,18 @@
 <script>
 // (All levels, SFX, and logic from previous version remain the same)
 const levels = [
-    {id:0, h:"Woody", b:"Mr. Fruitó", hI:"woody.png", bI:"fruito.png", hp:100},
-    {id:1, h:"James", b:"Radio", hI:"james.png", bI:"radio.png", hp:140},
+    {id:0, h:"Marty", b:"Mr. Fruitó", hI:"marty.png", bI:"fruito.png", hp:100},
+    {id:1, h:"James the Watch", b:"Radio", hI:"james.png", bI:"radio.png", hp:140},
     {id:2, h:"Ezekiel", b:"Dark Vogue", hI:"ezekiel.png", bI:"vogue.png", hp:180},
-    {id:3, h:"Boxlunch", b:"Godzilla", hI:"boxlunch.png", bI:"godzilla.png", hp:280}, 
+    {id:3, h:"Boxlunch Killer", b:"Godzilla", hI:"boxlunch.png", bI:"godzilla.png", hp:280}, 
     {id:4, h:"Kenny", b:"Carrot", hI:"kenny.png", bI:"carrot.png", hp:220},
     {id:5, h:"The Artist", b:"Covered", hI:"artist.png", bI:"covered.png", hp:250},
     {id:6, h:"Frank", b:"Bookster", hI:"frank.png", bI:"bookster.png", hp:300}
 ];
 
 const sfx = {
-    Woody: "https://assets.mixkit.co/active_storage/sfx/1497/1497-preview.mp3", James: "https://assets.mixkit.co/active_storage/sfx/1922/1922-preview.mp3", 
-    Ezekiel: "https://assets.mixkit.co/active_storage/sfx/1188/1188-preview.mp3", Boxlunch: "https://assets.mixkit.co/active_storage/sfx/1152/1152-preview.mp3", 
+    Marty: "https://assets.mixkit.co/active_storage/sfx/1497/1497-preview.mp3", James the Watch: "https://assets.mixkit.co/active_storage/sfx/1922/1922-preview.mp3", 
+    Ezekiel: "https://assets.mixkit.co/active_storage/sfx/1188/1188-preview.mp3", Boxlunch Killer: "https://assets.mixkit.co/active_storage/sfx/1152/1152-preview.mp3", 
     Kenny: "https://assets.mixkit.co/active_storage/sfx/1070/1070-preview.mp3", Artist: "https://assets.mixkit.co/active_storage/sfx/1470/1470-preview.mp3", 
     Frank: "https://assets.mixkit.co/active_storage/sfx/1471/1471-preview.mp3", Ult: "https://assets.mixkit.co/active_storage/sfx/2019/2019-preview.mp3",
     Heal: "https://assets.mixkit.co/active_storage/sfx/619/619-preview.mp3"
@@ -165,11 +165,11 @@ function playVFX(type) {
         new Audio(sfx.Heal).play(); document.getElementById('arena').classList.add('heal-flash');
         setTimeout(() => document.getElementById('arena').classList.remove('heal-flash'), 200);
     } else {
-        new Audio(sfx[cur.h] || sfx.Woody).play();
-        if (cur.h === "Woody") { ctx.strokeStyle = "#8B4513"; ctx.beginPath(); ctx.arc(x, y, 45, 0, Math.PI * 2); ctx.stroke(); }
-        else if (cur.h === "James") { ctx.strokeStyle = "cyan"; for(let i=0; i<8; i++){ ctx.beginPath(); ctx.moveTo(x,y); ctx.lineTo(x+Math.cos(i)*60, y+Math.sin(i)*60); ctx.stroke(); } }
+        new Audio(sfx[cur.h] || sfx.Marty).play();
+        if (cur.h === "Marty") { ctx.strokeStyle = "#8B4513"; ctx.beginPath(); ctx.arc(x, y, 45, 0, Math.PI * 2); ctx.stroke(); }
+        else if (cur.h === "James the Watch") { ctx.strokeStyle = "cyan"; for(let i=0; i<8; i++){ ctx.beginPath(); ctx.moveTo(x,y); ctx.lineTo(x+Math.cos(i)*60, y+Math.sin(i)*60); ctx.stroke(); } }
         else if (cur.h === "Ezekiel") { ctx.strokeStyle = "yellow"; ctx.beginPath(); ctx.moveTo(x-50, y-50); ctx.lineTo(x+50, y+50); ctx.stroke(); }
-        else if (cur.h === "Boxlunch") { ctx.strokeStyle = "red"; for(let i=0; i<3; i++){ ctx.beginPath(); ctx.moveTo(x-20+(i*15), y-30); ctx.lineTo(x-40+(i*15), y+30); ctx.stroke(); } }
+        else if (cur.h === "Boxlunch Killer") { ctx.strokeStyle = "red"; for(let i=0; i<3; i++){ ctx.beginPath(); ctx.moveTo(x-20+(i*15), y-30); ctx.lineTo(x-40+(i*15), y+30); ctx.stroke(); } }
         else if (cur.h === "Kenny") { ctx.fillStyle = "orange"; ctx.beginPath(); ctx.arc(x, y, 30, 0, Math.PI*2); ctx.fill(); }
         else if (cur.h === "The Artist") { ctx.fillStyle = "magenta"; for(let i=0; i<6; i++){ ctx.beginPath(); ctx.arc(x+Math.random()*40-20, y+Math.random()*40-20, 15, 0, Math.PI*2); ctx.fill(); } }
         else if (cur.h === "Frank") { ctx.fillStyle = "black"; ctx.beginPath(); ctx.ellipse(x, y, 50, 30, Math.PI/4, 0, Math.PI*2); ctx.fill(); }
