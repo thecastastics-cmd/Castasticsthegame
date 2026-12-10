@@ -95,7 +95,7 @@ const levels = [
     {id:3, h:"Boxlunch Killer", b:"Godzilla", hI:"boxlunch.png", bI:"godzilla.png", hp:280}, 
     {id:4, h:"Kenny", b:"Carrot", hI:"kenny.png", bI:"carrot.png", hp:220},
     {id:5, h:"The Artist", b:"Covered", hI:"artist.png", bI:"covered.png", hp:250},
-    {id:6, h:"Frank", b:"Bookster", hI:"frank.png", bI:"bookster.png", hp:300}
+    {id:6, h:"Frank", b:"Bookster", hI:"frank.png", bI:"bookster.png", hp:260}
 ];
 
 const sfx = {
@@ -142,7 +142,7 @@ function renderMenu() {
 
 function startBattle(l) {
     cur = l; pHp = 100; bHp = 100; ultUsed = false; healUsed = false;
-    cur.bossDmg = 8 + (l.id * 2);
+    cur.bossDmg = (l.id === 6) ? 17 : 8 + (l.id * 2);
     document.getElementById('btn-ult').classList.remove('used'); document.getElementById('btn-heal').classList.remove('used');
     document.getElementById('h-name').innerText = l.h; document.getElementById('b-name').innerText = l.b;
     document.getElementById('h-img').style.backgroundImage = `url(${l.hI})`; document.getElementById('b-img').style.backgroundImage = `url(${l.bI})`;
