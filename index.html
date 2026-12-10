@@ -142,7 +142,7 @@ function renderMenu() {
 
 function startBattle(l) {
     cur = l; pHp = 100; bHp = 100; ultUsed = false; healUsed = false;
-    cur.bossDmg = 10 + (l.id * 4);
+    cur.bossDmg = 8 + (l.id * 2);
     document.getElementById('btn-ult').classList.remove('used'); document.getElementById('btn-heal').classList.remove('used');
     document.getElementById('h-name').innerText = l.h; document.getElementById('b-name').innerText = l.b;
     document.getElementById('h-img').style.backgroundImage = `url(${l.hI})`; document.getElementById('b-img').style.backgroundImage = `url(${l.bI})`;
@@ -201,8 +201,8 @@ async function useUltimate() {
 
 async function useHeal() {
     if (busy || healUsed) return; busy = true; healUsed = true; document.getElementById('btn-heal').classList.add('used');
-    playVFX('heal'); pHp = Math.min(100, pHp + 35); updateHPBars();
-    showMsg("Healed +35 HP!");
+    playVFX('heal'); pHp = Math.min(100, pHp + 50); updateHPBars();
+    showMsg("Healed +50 HP!");
     await new Promise(r => setTimeout(r, 600)); bossTurn();
 }
 
@@ -210,7 +210,7 @@ async function bossTurn() {
     document.getElementById('b-img').style.transform = "translateX(-50px)"; document.getElementById('battle').classList.add('shake');
     let dmg = cur.bossDmg || 12;
     let enraged = false;
-    if (bHp < 30) { dmg = Math.round(dmg * 1.8); enraged = true; }
+    if (bHp < 30) { dmg = Math.round(dmg * 1.5); enraged = true; }
     pHp -= dmg; updateHPBars();
     if (enraged) showMsg("BOSS IS ENRAGED! Hit you for " + dmg + "!");
     await new Promise(r => setTimeout(r, 400));
