@@ -1,4 +1,4 @@
-name: Build Clean Android APK
+name: Build Release Android APK
 
 on:
   workflow_dispatch:
@@ -26,29 +26,8 @@ jobs:
 
       - name: Copy web files into www folder
         run: |
-          mkdir -p www assets
-          cp -r *.html *.js *.css *.png *.jpg *.json *.mp3 *.wav assets/ sounds/ images/ www/ 2>/dev/null || true
-          cp icon.png assets/icon.png 2>/dev/null || true
-          cp splash.png assets/splash.png 2>/dev/null || true
-
-      - name: Inject Pull-to-Refresh into index.html
-        run: |
-          if [ -f www/index.html ]; then
-            cat << 'EOF' >> www/index.html
-          <script>
-            let touchStartY = 0;
-            window.addEventListener('touchstart', e => {
-              if (window.scrollY === 0) touchStartY = e.touches[0].clientY;
-            }, { passive: true });
-            window.addEventListener('touchend', e => {
-              const touchEndY = e.changedTouches[0].clientY;
-              if (window.scrollY === 0 && touchEndY - touchStartY > 150) {
-                location.reload();
-              }
-            }, { passive: true });
-          </script>
-          EOF
-          fi
+          mkdir -p www
+          cp -r *.html *.js *.css *.png *.jpg *.jpeg *.gif *.svg *.json *.mp3 *.wav *.ogg *.mp4 *.webm assets/ sounds/ images/ videos/ www/ 2>/dev/null || true
 
       - name: Initialize Capacitor Android Project
         run: |
@@ -56,15 +35,37 @@ jobs:
           npm install @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6 @capacitor/assets
           npx cap init "The Castastics Game" "co.castastics.game" --web-dir www
           npx cap add android
-          if [ -f assets/icon.png ]; then
-            npx capacitor-assets generate --android
-          fi
 
-      - name: Set Version Code and Fix Kotlin Conflict
+      - name: Generate Custom Icon and Splash Screen
         run: |
-          sed -i 's/versionCode 1/versionCode 4/g' android/app/build.gradle
-          sed -i 's/versionName "1.0"/versionName "4.0.0"/g' android/app/build.gradle
+          mkdir -p resources
+          if [ -f icon.png ]; then cp icon.png resources/icon.png; fi
+          if [ -f splash.png ]; then cp splash.png resources/splash.png; elif [ -f icon.png ]; then cp icon.png resources/splash.png; fi
+          if [ -f resources/icon.png ]; then npx capacitor-assets generate --android; fi
+
+      - name: Generate Release Keystore and Configure Build
+        run: |
+          keytool -genkey -v -keystore android/app/release.keystore -alias castastics -keyalg RSA -keysize 2048 -validity 10000 -storepass castastics123 -keypass castastics123 -dname "CN=The Castastics, OU=Games, O=Castastics, L=Port of Spain, ST=Trinidad, C=TT"
+          sed -i 's/versionCode 1/versionCode 6/g' android/app/build.gradle
+          sed -i 's/versionName "1.0"/versionName "6.0.0"/g' android/app/build.gradle
+          sed -i 's/minSdkVersion = 22/minSdkVersion = 26/g' android/variables.gradle
+          sed -i 's/minSdkVersion 22/minSdkVersion 26/g' android/app/build.gradle
           cat << 'EOF' >> android/app/build.gradle
+          android {
+              signingConfigs {
+                  release {
+                      storeFile file('release.keystore')
+                      storePassword 'castastics123'
+                      keyAlias 'castastics'
+                      keyPassword 'castastics123'
+                  }
+              }
+              buildTypes {
+                  release {
+                      signingConfig signingConfigs.release
+                  }
+              }
+          }
           configurations.all {
               resolutionStrategy {
                   force 'org.jetbrains.kotlin:kotlin-stdlib:1.8.22'
@@ -74,14 +75,14 @@ jobs:
           }
           EOF
 
-      - name: Build Debug APK
+      - name: Build Signed Release APK
         run: |
           cd android
           chmod +x gradlew
-          ./gradlew assembleDebug
+          ./gradlew assembleRelease
 
-      - name: Upload APK
+      - name: Upload Release APK
         uses: actions/upload-artifact@v4
         with:
-          name: TheCastasticsGame-v4
-          path: android/app/build/outputs/apk/debug/app-debug.apk
+          name: TheCastasticsGame-v6-release
+          path: android/app/build/outputs/apk/release/app-release.apk
